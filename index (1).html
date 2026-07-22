@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Institución Educativa JMG - Catálogo de Aves</title>
+    <style>
+        :root {
+            --header-bg: #001f3f;
+            --header-text: #ffffff;
+            --accent: #3498db;
+            --bg-body: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --scientific-name: #7f8c8d;
+            --menu-bg: #ecf0f1;
+            --menu-hover: #3498db;
+            --danger: #e74c3c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--header-bg);
+            color: var(--header-text);
+            padding: 2.5rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        header h1 {
+            font-size: 3.5rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 250px);
+        }
+
+        /* MENÚ LATERAL */
+        .sidebar {
+            width: 320px;
+            background: var(--menu-bg);
+            border-right: 2px solid #ddd;
+            overflow-y: auto;
+            padding: 1rem 0;
+            max-height: 80vh;
+        }
+
+        .sidebar h3 {
+            padding: 1rem;
+            color: var(--header-bg);
+            font-size: 1.2rem;
+            border-bottom: 2px solid #ccc;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bird-menu-item {
+            padding: 0.9rem 1.2rem;
+            cursor: pointer;
+            border-left: 5px solid transparent;
+            transition: all 0.3s ease;
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+
+        .bird-menu-item:hover {
+            background: rgba(52, 152, 219, 0.15);
+            border-left-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .bird-menu-item.active {
+            background: var(--accent);
+            color: white;
+            border-left-color: var(--header-bg);
+            font-weight: bold;
+        }
+
+        /* CONTENIDO PRINCIPAL */
+        .content {
+            flex: 1;
+            padding: 3rem;
+            overflow-y: auto;
+        }
+
+        .bird-detail {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .bird-detail.active {
+            display: flex;
+            gap: 4rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bird-image-section {
+            flex: 1;
+            min-width: 400px;
+        }
+
+        .bird-image-container {
+            position: relative;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+            cursor: zoom-in;
+            border: 5px solid white;
+        }
+
+        .bird-image-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .bird-image-container:hover img {
+            transform: scale(1.08);
+        }
+
+        .placeholder-image {
+            width: 100%;
+            height: 450px;
+            background: linear-gradient(135deg, #e0e0e0 0%, #f5f5f5 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-weight: bold;
+            text-align: center;
+            padding: 2rem;
+            border: 2px dashed #ccc;
+        }
+
+        .zoom-hint {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #777;
+            font-size: 0.95rem;
+            font-style: italic;
+        }
+
+        .bird-info-section {
+            flex: 1.2;
+            min-width: 400px;
+        }
+
+        .bird-title {
+            font-size: 3rem;
+            color: var(--header-bg);
+            margin-bottom: 0.2rem;
+            line-height: 1.1;
+        }
+
+        .scientific-name {
+            font-style: italic;
+            color: var(--scientific-name);
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            display: block;
+        }
+
+        .bird-description {
+            font-size: 1.1rem;
+            color: #444;
+            margin-bottom: 2rem;
+            line-height: 1.9;
+            background: #ffffff;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 6px solid var(--accent);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .info-card h3 {
+            color: var(--header-bg);
+            margin-bottom: 1rem;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-card.danger {
+            border-left: 6px solid var(--danger);
+        }
+
+        .info-card.habitat {
+            border-left: 6px solid #2ecc71;
+        }
+
+        .characteristics-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .characteristics-list li {
+            margin-bottom: 1rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .characteristics-list li::before {
+            content: "•";
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 1.5rem;
+            position: absolute;
+            left: 0;
+            top: -5px;
+        }
+
+        /* MODAL PARA ZOOM */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            max-width: 95%;
+            max-height: 95%;
+            position: relative;
+        }
+
+        .modal-content img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: -50px;
+            right: 0;
+            color: white;
+            font-size: 3rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: var(--accent);
+        }
+
+        footer {
+            background: var(--header-bg);
+            color: white;
+            text-align: center;
+            padding: 3rem;
+            margin-top: 2rem;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1200px) {
+            .bird-detail.active {
+                flex-direction: column;
+                gap: 2rem;
+            }
+            .bird-image-section, .bird-info-section {
+                min-width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                max-height: 250px;
+                display: flex;
+                overflow-x: auto;
+                border-right: none;
+                border-bottom: 2px solid #ddd;
+            }
+            .sidebar h3 { display: none; }
+            .bird-menu-item {
+                white-space: nowrap;
+                flex-shrink: 0;
+                padding: 1rem;
+            }
+            header h1 { font-size: 2rem; }
+            .content { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Institución Educativa JMG</h1>
+    <p>Catálogo Científico de Avifauna: Biodiversidad y Conservación</p>
+</header>
+
+<div class="main-container">
+    <div class="sidebar" id="sidebar">
+        <h3>🦅 28 Especies Registradas</h3>
+    </div>
+
+    <div class="content" id="content">
+        <!-- Contenido dinámico -->
+    </div>
+</div>
+
+<div class="modal" id="imageModal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <img id="modalImage" src="" alt="">
+    </div>
+</div>
+
+<footer>
+    <p><strong>Institución Educativa JMG</strong></p>
+    <p>Proyecto de Biología 2026 - Guía de Identificación de Aves</p>
+    <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.7;">Investigación y Desarrollo para Fomentar la Conservación Ambiental</p>
+</footer>
+
+<script>
+    const birds = [
+        {
+            id: 1,
+            name: "Barranquero Andino",
+            scientific: "Momotus aequatorialis",
+            image: "barranquero.jpg",
+            habitat: "Bosques húmedos andinos y cafetales entre los 1500 y 2400 m.s.n.m.",
+            status: "Preocupación menor, pero vulnerable a la deforestación de bordes de ríos.",
+            description: "Es una de las aves más emblemáticas de los Andes colombianos. Destaca por su corona azul brillante y su cola con dos plumas centrales desnudas que terminan en raquetas. Su canto es un 'jutu-jutu' profundo que se escucha al amanecer.",
+            facts: [
+                "Mueve su cola como un péndulo de reloj para advertir a los depredadores que ha sido detectado.",
+                "Cava túneles de hasta 2 metros de profundidad en barrancos de tierra para anidar.",
+                "Son omnívoros: comen desde frutos de palma hasta lagartijas y grandes insectos."
+            ]
+        },
+        {
+            id: 2,
+            name: "Colibrí de capucha azul",
+            scientific: "Florisuga mellivora",
+            image: "colibri_capucha.jpg",
+            habitat: "Tierras bajas tropicales, bordes de bosque y jardines sombreados.",
+            status: "Estable, aunque depende de la presencia de flores con néctar abundante.",
+            description: "También conocido como Jacobino Nuquiblanco. El macho es inconfundible con su cabeza y pecho azul profundo, vientre blanco y una mancha blanca en la nuca. Es un colibrí de tamaño mediano muy activo.",
+            facts: [
+                "Algunas hembras mantienen el plumaje brillante del macho para evitar ser acosadas en los comederos.",
+                "Son extremadamente territoriales y defienden sus parches de flores con gran agresividad.",
+                "Su vuelo es errático y muy rápido, lo que les permite escapar de depredadores."
+            ]
+        },
+        {
+            id: 3,
+            name: "Águila Crestada",
+            scientific: "Spizaetus isidori",
+            image: "aguila_crestada.jpg",
+            habitat: "Bosques de niebla prístinos en las tres cordilleras de Colombia.",
+            status: "EN PELIGRO CRÍTICO. Se estima que quedan menos de 1000 individuos en el mundo.",
+            description: "Es el águila más poderosa de los Andes. Posee una cresta negra distintiva y ojos de color naranja intenso. Su plumaje es castaño en el vientre y negro en el dorso. Es una especie clave para la salud de los bosques.",
+            facts: [
+                "Sufre de cacería por parte de campesinos que creen que se lleva a sus gallinas, aunque su dieta natural son pavas y ardillas.",
+                "Requiere grandes extensiones de bosque primario para sobrevivir y reproducirse.",
+                "Su pérdida de hábitat en Colombia supera el 60% debido a la expansión agrícola."
+            ]
+        },
+        {
+            id: 4,
+            name: "Garcita Bueyera",
+            scientific: "Bubulcus ibis",
+            image: "garcita.jpg",
+            habitat: "Zonas de pastoreo, humedales y áreas abiertas cerca de ganado.",
+            status: "Población en expansión. Es una especie muy adaptable.",
+            description: "Pequeña garza blanca que se distingue por su pico amarillo y patas claras. Durante la época de cría, desarrolla plumas de color canela en la cabeza y el pecho. Llegó a América desde África cruzando el Atlántico por su cuenta.",
+            facts: [
+                "Sigue al ganado para comerse los insectos y pequeños vertebrados que los animales espantan al caminar.",
+                "Es una de las pocas aves que ha colonizado casi todo el mundo en menos de un siglo.",
+                "A diferencia de otras garzas, no necesita estar cerca del agua para alimentarse."
+            ]
+        },
+        {
+            id: 5,
+            name: "Siri Común",
+            scientific: "Tyrannus melancholicus",
+            image: "siri.jpg",
+            habitat: "Zonas abiertas, jardines urbanos y bordes de carreteras.",
+            status: "Muy común y estable. Adaptado totalmente a la presencia humana.",
+            description: "Conocido popularmente como Sirirí. Tiene la cabeza gris, el pecho amarillo y el dorso oliva. Es famoso por su valentía, ya que no duda en atacar a águilas o halcones que invaden su territorio de anidación.",
+            facts: [
+                "Su nombre proviene de su canto estridente: 'si-ri-ri-ri'.",
+                "Es un experto cazador aéreo; captura insectos en el aire y regresa a su percha favorita.",
+                "Es una especie migratoria en algunas regiones de América, pero en Colombia es residente."
+            ]
+        },
+        {
+            id: 6,
+            name: "Azulejo común",
+            scientific: "Thraupis episcopus",
+            image: "azulejo.jpg",
+            habitat: "Jardines, parques urbanos y bosques secundarios de clima cálido y templado.",
+            status: "Estable. Es una de las aves más familiares para los colombianos.",
+            description: "Un ave de color azul grisáceo suave, con alas de un azul más intenso. Es muy social y ruidosa. Su presencia alegra los jardines y es un visitante frecuente de los comederos de frutas.",
+            facts: [
+                "Suelen andar en parejas que permanecen juntas durante todo el año.",
+                "Ayudan a la regeneración de bosques al dispersar semillas de las frutas que consumen.",
+                "Se adaptan tan bien a las ciudades que pueden anidar en techos o estructuras humanas."
+            ]
+        },
+        {
+            id: 7,
+            name: "Gavilán pollero",
+            scientific: "Rupornis magnirostris",
+            image: "gavilan.jpg",
+            habitat: "Áreas abiertas, bordes de bosque y zonas rurales.",
+            status: "Muy común. Es la rapaz más observada en Colombia.",
+            description: "Un gavilán pequeño de ojos amarillos y pecho barreteado de café. Se le ve frecuentemente posado en postes de luz o cables de energía vigilando el suelo en busca de lagartijas, insectos o roedores.",
+            facts: [
+                "Aunque le dicen 'pollero', rara vez ataca aves de corral grandes; prefiere presas más fáciles.",
+                "Tiene un grito muy fuerte y agudo que repite constantemente: 'iiieeeerrr'.",
+                "Es muy valiente y puede atacar a personas si se acercan demasiado a su nido."
+            ]
+        },
+        {
+            id: 8,
+            name: "Milvago Chimachima",
+            scientific: "Daptrius chimachima",
+            image: "chimachima.jpg",
+            habitat: "Sabanas, potreros y zonas urbanas con árboles.",
+            status: "Población creciente debido a la deforestación que crea áreas abiertas.",
+            description: "Conocido como Pichi o Chimachima. Es un halcón de color crema con alas oscuras y una línea negra tras el ojo. Es muy inteligente y oportunista, alimentándose de casi cualquier cosa.",
+            facts: [
+                "Tiene una relación simbiótica con el ganado: se posa sobre ellos para quitarles garrapatas.",
+                "Es un excelente limpiador ambiental, ya que consume carroña y restos de comida humana.",
+                "Se le ve a menudo caminando por el suelo, algo poco común en otros halcones."
+            ]
+        },
+        {
+            id: 9,
+            name: "Colibrí chupasavia",
+            scientific: "Boissonneaua flavescens",
+            image: "colibri_chupasavia.jpg",
+            habitat: "Bosques de niebla y bordes de bosque entre 1500 y 3000 m.s.n.m.",
+            status: "Estable, pero depende de la conservación de los bosques nublados.",
+            description: "También llamado Colibrí Colihabano. Es de color verde brillante con parches de color canela (habano) en las alas y la cola. Es un colibrí robusto que prefiere las flores de plantas como las Bromelias.",
+            facts: [
+                "Tiene la costumbre única de mantener las alas levantadas por un segundo después de posarse.",
+                "Es muy territorial en los bebederos de néctar, expulsando a colibríes más pequeños.",
+                "Habita exclusivamente en las montañas de Colombia, Ecuador y Venezuela."
+            ]
+        },
+        {
+            id: 10,
+            name: "Loro cabeciazul",
+            scientific: "Pionus menstruus",
+            image: "loro.jpg",
+            habitat: "Bosques tropicales húmedos y áreas cultivadas con árboles altos.",
+            status: "Preocupación menor, pero amenazado por el tráfico ilegal de fauna silvestre.",
+            description: "Loro de tamaño mediano, cuerpo verde y una cabeza de un azul cobalto espectacular. Es muy ruidoso en vuelo y suele viajar en grandes bandadas buscando frutas y semillas.",
+            facts: [
+                "A diferencia de otros loros, su cola es corta y cuadrada.",
+                "Emiten un chillido áspero que puede escucharse a largas distancias.",
+                "Son muy importantes para la salud de las selvas al ser dispersores de semillas de árboles grandes."
+            ]
+        },
+        {
+            id: 11,
+            name: "Zorzal piquinegro",
+            scientific: "Turdus ignobilis",
+            image: "zorzal.jpg",
+            habitat: "Jardines, parques y bordes de bosque en climas templados.",
+            status: "Muy común. Se ha adaptado perfectamente a las ciudades colombianas.",
+            description: "Conocida popularmente como Mirla. Es de color café uniforme con el pico oscuro. Aunque su apariencia es sencilla, posee uno de los cantos más melodiosos y complejos entre las aves urbanas.",
+            facts: [
+                "Canta principalmente al amanecer y al atardecer, marcando su territorio.",
+                "Es muy hábil buscando lombrices en el césped; corre, se detiene y escucha el movimiento bajo tierra.",
+                "Es muy territorial y defiende sus nidos de gatos y otros depredadores con gran energía."
+            ]
+        },
+        {
+            id: 12,
+            name: "Lechuza tropical",
+            scientific: "Megascops choliba",
+            image: "lechuza.jpg",
+            habitat: "Zonas arboladas, parques urbanos y bordes de bosque.",
+            status: "Común, pero difícil de ver por sus hábitos estrictamente nocturnos.",
+            description: "Es el famoso 'Currucutú'. Un pequeño búho de ojos amarillos y plumaje que imita la corteza de los árboles. Durante el día permanece inmóvil y camuflado entre las ramas.",
+            facts: [
+                "Su nombre popular proviene de su canto: un trino rítmico que suena como 'cu-rru-cu-tú'.",
+                "Posee un oído extremadamente agudo que le permite localizar insectos y ratones en total oscuridad.",
+                "Son monógamos y suelen usar el mismo hueco en un árbol para anidar año tras año."
+            ]
+        },
+        {
+            id: 13,
+            name: "Coquito",
+            scientific: "Phimosus infuscatus",
+            image: "coquito.jpg",
+            habitat: "Humedales, arrozales y potreros inundables.",
+            status: "Estable. Se beneficia de las zonas de cultivo de arroz.",
+            description: "Un ibis de color negro con reflejos verdosos y un pico largo y curvo de color rojizo. Suele andar en grupos grandes caminando por el lodo en busca de alimento.",
+            facts: [
+                "Usa su pico como una sonda, introduciéndolo en el barro para detectar vibraciones de gusanos y crustáceos.",
+                "En vuelo, sus bandadas forman una 'V' perfecta, similar a los gansos.",
+                "Es un ave muy silenciosa, solo emite sonidos bajos cuando está en el nido."
+            ]
+        },
+        {
+            id: 14,
+            name: "Caravana / Alcaraván",
+            scientific: "Vanellus chilensis",
+            image: "caravana.jpg",
+            habitat: "Campos abiertos, canchas de fútbol y aeropuertos.",
+            status: "Población en aumento. Muy exitoso en paisajes transformados por el hombre.",
+            description: "Ave de patas largas y ojos rojos, conocida por ser el 'vigilante' de los campos. Tiene un grito de alarma muy fuerte que alerta a todos los animales de la presencia de extraños.",
+            facts: [
+                "Posee espolones óseos en las alas que usa para golpear a depredadores (o personas) que se acerquen a sus huevos.",
+                "Hacen sus nidos directamente en el suelo, confiando en el camuflaje de sus huevos manchados.",
+                "Realizan 'teatros' fingiendo tener un ala rota para alejar a los depredadores del nido real."
+            ]
+        },
+        {
+            id: 15,
+            name: "Carpintero bellotero",
+            scientific: "Melanerpes formicivorus",
+            image: "carpintero_bellotero.jpg",
+            habitat: "Bosques de roble y zonas de montaña con árboles de bellota.",
+            status: "Vulnerable debido a la tala de los bosques de roble en Colombia.",
+            description: "Un carpintero muy social con una cara blanca y negra que parece una máscara. Viven en grupos familiares complejos donde todos ayudan a cuidar a los pichones y a recolectar comida.",
+            facts: [
+                "Crea 'graneros' perforando miles de huecos en un solo árbol para guardar bellotas para el invierno o épocas de escasez.",
+                "Es una de las pocas aves que practica la crianza cooperativa.",
+                "Su lengua es extremadamente larga y pegajosa para extraer insectos de la madera."
+            ]
+        },
+        {
+            id: 16,
+            name: "Gallinazo Negro",
+            scientific: "Coragyps atratus",
+            image: "gallinazo.jpg",
+            habitat: "Casi cualquier ambiente, desde selvas hasta basureros municipales.",
+            status: "Muy abundante. Cumple una función sanitaria vital.",
+            description: "Ave carroñera de color negro con puntas de las alas blancas. Aunque tiene mala fama, es fundamental para el ecosistema porque elimina restos de animales muertos, evitando la propagación de enfermedades.",
+            facts: [
+                "A diferencia de otros buitres, no tiene buen olfato; encuentra comida siguiendo a otros buitres o usando su vista.",
+                "No tienen siringe (órgano vocal), por lo que solo pueden emitir siseos y gruñidos bajos.",
+                "Son excelentes planeadores; usan las corrientes de aire caliente para subir a grandes alturas sin gastar energía."
+            ]
+        },
+        {
+            id: 17,
+            name: "Mielero común",
+            scientific: "Coereba flaveola",
+            image: "mielero.jpg",
+            habitat: "Jardines, plantaciones y bordes de bosque de clima cálido.",
+            status: "Muy común. Se siente atraído por el azúcar en las casas humanas.",
+            description: "Pequeña ave de pecho amarillo brillante y espalda negra con una ceja blanca muy marcada. Es extremadamente activa y curiosa. Se le conoce como 'Reinita' o 'Sigua' en diferentes regiones.",
+            facts: [
+                "Es un 'ladrón de néctar': perfora la base de las flores para beber el néctar sin polinizarlas.",
+                "Le encanta el azúcar; es común verlos entrando a las cocinas o comedores para robar granos de azúcar.",
+                "Construyen nidos en forma de domo con una entrada lateral, a menudo cerca de nidos de avispas para protección."
+            ]
+        },
+        {
+            id: 18,
+            name: "Atrapamoscas Negro",
+            scientific: "Sayornis nigricans",
+            image: "atrapamoscas.jpg",
+            habitat: "Cerca de corrientes de agua, ríos y quebradas de montaña.",
+            status: "Estable. Depende de la limpieza de las fuentes de agua.",
+            description: "Ave elegante de color negro con el vientre blanco puro. Siempre se le encuentra cerca del agua, posado en piedras o ramas bajas desde donde se lanza a capturar insectos sobre la superficie.",
+            facts: [
+                "Mueve su cola rítmicamente de arriba abajo, un comportamiento típico de su especie.",
+                "Construye sus nidos usando barro y musgo, pegándolos a las paredes de rocas o bajo puentes.",
+                "Es muy territorial con su tramo de río y expulsa a otros atrapamoscas de su zona."
+            ]
+        },
+        {
+            id: 19,
+            name: "Titiribí pechirrojo",
+            scientific: "Pyrocephalus rubinus",
+            image: "titiribi.jpg",
+            habitat: "Zonas abiertas, parques y jardines de clima cálido y seco.",
+            status: "Común. Muy apreciado por su belleza ornamental.",
+            description: "El macho es de un rojo carmesí brillante con espalda oscura, mientras que la hembra es grisácea. Es una de las aves más fotogénicas de Colombia debido a su color intenso que parece brillar bajo el sol.",
+            facts: [
+                "El macho realiza un vuelo nupcial espectacular, subiendo alto y bajando en picada mientras canta para la hembra.",
+                "Cazan insectos desde perchas visibles, regresando casi siempre al mismo lugar.",
+                "Su nombre 'Titiribí' es una onomatopeya de su canto corto y alegre."
+            ]
+        },
+        {
+            id: 20,
+            name: "Eufonia gorgiamarilla",
+            scientific: "Euphonia laniirostris",
+            image: "eufonia.jpg",
+            habitat: "Bosques secundarios, jardines y plantaciones frutales.",
+            status: "Estable. Muy común en zonas cafeteras.",
+            description: "Conocido como 'Curruñatá'. Es un ave pequeña y rechoncha. El macho tiene la corona y el vientre amarillo oro, con el dorso azul oscuro. Son famosos por su capacidad de imitar el canto de otras aves.",
+            facts: [
+                "Se alimentan casi exclusivamente de frutas pequeñas, especialmente de muérdago (pajarito).",
+                "Su sistema digestivo es muy rápido; las semillas pasan por ellos en pocos minutos y quedan listas para germinar.",
+                "Suelen andar en parejas y son muy difíciles de ver entre el follaje denso debido a su tamaño."
+            ]
+        },
+        {
+            id: 21,
+            name: "Saltaparedes / Cucarachero",
+            scientific: "Troglodytes aedon",
+            image: "saltaparedes.jpg",
+            habitat: "Jardines, graneros y cualquier estructura humana con recovecos.",
+            status: "Muy abundante. Se beneficia de la presencia humana.",
+            description: "Un ave pequeña, café y muy inquieta que siempre parece estar buscando algo. Es famosa por su canto potente y melodioso que no parece corresponder a su diminuto tamaño.",
+            facts: [
+                "El macho construye varios nidos 'falsos' para que la hembra elija el que más le gusta.",
+                "Son excelentes controladores de plagas, ya que comen grandes cantidades de arañas e insectos domésticos.",
+                "Anidan en cualquier lugar: desde cajas de zapatos viejas hasta tuberías o macetas."
+            ]
+        },
+        {
+            id: 22,
+            name: "Colibrí turmalina",
+            scientific: "Heliangelus exortis",
+            image: "colibri_turmalina.jpg",
+            habitat: "Bosques nublados de alta montaña entre 2300 y 3400 m.s.n.m.",
+            status: "Estable, pero restringido a zonas de alta montaña de los Andes.",
+            description: "Llamado 'Ángel del Sol'. Es un colibrí verde oscuro con un parche en la garganta (gorjal) que brilla con colores rosados y púrpuras metálicos. Habita en zonas frías y húmedas cerca de los páramos.",
+            facts: [
+                "Su nombre proviene de los destellos de su garganta, que recuerdan a la piedra preciosa turmalina.",
+                "A diferencia de otros colibríes, suele alimentarse de flores que cuelgan hacia abajo.",
+                "Es capaz de entrar en un estado de 'torpor' (hibernación nocturna) para ahorrar energía en las noches heladas de la montaña."
+            ]
+        },
+        {
+            id: 23,
+            name: "Carpintero coronirrojo",
+            scientific: "Melanerpes rubricapillus",
+            image: "carpintero_coronirrojo.jpg",
+            habitat: "Bosques secos, jardines y áreas urbanas de clima cálido.",
+            status: "Muy común. Se adapta bien a zonas con pocos árboles.",
+            description: "Un carpintero mediano con el cuerpo barreteado de blanco y negro, y una mancha roja brillante en la nuca y corona. Es muy ruidoso y activo durante todo el día.",
+            facts: [
+                "Además de insectos, le encanta comer frutas como banano y papaya en los comederos humanos.",
+                "Su tamborileo en los troncos no es solo para buscar comida, también es una forma de comunicación territorial.",
+                "Sus patas tienen dos dedos hacia adelante y dos hacia atrás (zigodáctilos) para agarrarse mejor a los troncos verticales."
+            ]
+        },
+        {
+            id: 24,
+            name: "Elanio enano",
+            scientific: "Gampsonyx swainsonii",
+            image: "elanio.jpg",
+            habitat: "Sabanas abiertas y zonas rurales con árboles dispersos.",
+            status: "Preocupación menor. Su rango se está expandiendo en Colombia.",
+            description: "Es la rapaz más pequeña de las Américas, apenas del tamaño de un zorzal. Tiene colores blanco, negro y canela muy elegantes. A pesar de su tamaño, es un cazador muy eficiente.",
+            facts: [
+                "Se alimenta casi exclusivamente de lagartijas, las cuales caza lanzándose desde ramas altas.",
+                "Su vuelo recuerda más al de un halcón que al de un águila.",
+                "Es una de las pocas rapaces que se beneficia de la apertura de bosques para la ganadería."
+            ]
+        },
+        {
+            id: 25,
+            name: "Espatulita Común",
+            scientific: "Todirostrum cinereum",
+            image: "espatulita.jpg",
+            habitat: "Jardines sombreados, bordes de bosque y matorrales.",
+            status: "Común y estable. Fácil de encontrar en zonas urbanas con vegetación.",
+            description: "Ave diminuta con una cabeza gris, ojos amarillos penetrantes y un pico largo y plano en forma de espátula. Es muy activa y se mueve saltando entre las ramas bajas.",
+            facts: [
+                "Mueve su cola de lado a lado como un limpiaparabrisas, un rasgo único de su grupo.",
+                "Construye nidos colgantes muy elaborados que parecen una bolsa de fibras vegetales y musgo.",
+                "A pesar de ser tan pequeña, es muy territorial y expulsa a otras aves de su zona de alimentación."
+            ]
+        },
+        {
+            id: 26,
+            name: "Halcón peregrino",
+            scientific: "Falco peregrinus",
+            image: "halcon_peregrino.jpg",
+            habitat: "Visitante migratorio en Colombia; se le ve en ciudades con edificios altos y acantilados.",
+            status: "Recuperado a nivel mundial, pero vulnerable a pesticidas en sus zonas de cría.",
+            description: "El animal más rápido del planeta. Llega a Colombia desde Norteamérica durante el invierno boreal. Es un cazador especializado en otras aves, a las que golpea en el aire a velocidades increíbles.",
+            facts: [
+                "En sus picadas de caza puede alcanzar velocidades superiores a los 320 km/h.",
+                "En las ciudades colombianas, suele usar los edificios más altos como 'acantilados artificiales' para vigilar.",
+                "Sus ojos tienen una membrana especial que actúa como gafas protectoras durante sus vuelos a alta velocidad."
+            ]
+        },
+        {
+            id: 27,
+            name: "Halcón culebrero / Guaco",
+            scientific: "Herpetotheres cachinnans",
+            image: "halcon_culebrero.jpg",
+            habitat: "Bosques abiertos y sabanas arboladas de clima cálido.",
+            status: "Estable. Es un controlador natural de serpientes muy importante.",
+            description: "Un halcón robusto con una 'máscara' negra muy marcada. Es famoso por su grito que suena como una risa humana o como si dijera 'gua-co, gua-co'. Es el terror de las serpientes.",
+            facts: [
+                "Es un especialista extremo: el 90% de su dieta son serpientes, incluso las venenosas como la Talla X.",
+                "Suele cantar a dúo con su pareja durante el amanecer y el atardecer.",
+                "Caza golpeando a la serpiente detrás de la cabeza con su pico fuerte para matarla instantáneamente."
+            ]
+        },
+        {
+            id: 28,
+            name: "Tortolita roja",
+            scientific: "Columbina talpacoti",
+            image: "tortolita_roja.jpg",
+            habitat: "Zonas abiertas, jardines, granjas y áreas urbanas de clima cálido.",
+            status: "Muy común y abundante. Se adapta fácilmente a paisajes agrícolas.",
+            description: "Una paloma pequeña de color canela o rojizo (rufo). El macho es más colorido que la hembra, con una cabeza gris clara. Es muy común verlas caminando por el suelo buscando semillas.",
+            facts: [
+                "Son aves muy terrestres; pasan la mayor parte del día caminando en busca de pequeñas semillas de pasto.",
+                "Suelen andar en parejas o grupos pequeños, y son muy mansas cerca de los humanos.",
+                "Pueden criar varias veces al año si hay suficiente alimento disponible."
+            ]
+        }
+    ];
+
+    function initApp() {
+        renderSidebar();
+        showBird(1);
+    }
+
+    function renderSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const menuList = document.createElement('div');
+        
+        birds.forEach(bird => {
+            const item = document.createElement('div');
+            item.className = 'bird-menu-item';
+            item.textContent = bird.name;
+            item.onclick = () => showBird(bird.id);
+            menuList.appendChild(item);
+        });
+        
+        sidebar.appendChild(menuList);
+    }
+
+    function showBird(id) {
+        const bird = birds.find(b => b.id === id);
+        if (!bird) return;
+
+        document.querySelectorAll('.bird-menu-item').forEach((item, index) => {
+            item.classList.remove('active');
+            if (index === id - 1) item.classList.add('active');
+        });
+
+        const content = document.getElementById('content');
+        content.innerHTML = `
+            <div class="bird-detail active">
+                <div class="bird-image-section">
+                    <div class="bird-image-container" onclick="openModal('${bird.image}')">
+                        <img src="${bird.image}" alt="${bird.name}" onerror="this.parentElement.innerHTML='<div class=placeholder-image>🖼️ IMAGEN NO ENCONTRADA<br><br>Sube el archivo:<br><span style=color:#e74c3c>${bird.image}</span><br><br><small>Asegúrate de que esté en la misma carpeta que este HTML</small></div>'">
+                    </div>
+                    <div class="zoom-hint">📷 Haz clic en la imagen para ver en alta resolución</div>
+                </div>
+                
+                <div class="bird-info-section">
+                    <h1 class="bird-title">${bird.name}</h1>
+                    <span class="scientific-name">${bird.scientific}</span>
+                    
+                    <div class="bird-description">
+                        ${bird.description}
+                    </div>
+
+                    <div class="info-card habitat">
+                        <h3>🌍 Hábitat y Distribución</h3>
+                        <p>${bird.habitat}</p>
+                    </div>
+
+                    <div class="info-card danger">
+                        <h3>⚠️ Estado de Conservación</h3>
+                        <p>${bird.status}</p>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3>✨ Curiosidades y Datos Clave</h3>
+                        <ul class="characteristics-list">
+                            ${bird.facts.map(fact => `<li>${fact}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        `;
+        // Scroll to top of content
+        content.scrollTop = 0;
+    }
+
+    function openModal(imageSrc) {
+        const modal = document.getElementById('imageModal');
+        const modalImage = document.getElementById('modalImage');
+        modalImage.src = imageSrc;
+        modal.classList.add('active');
+    }
+
+    function closeModal() {
+        const modal = document.getElementById('imageModal');
+        modal.classList.remove('active');
+    }
+
+    document.getElementById('imageModal').onclick = function(event) {
+        if (event.target === this) closeModal();
+    }
+
+    document.onkeydown = function(event) {
+        if (event.key === 'Escape') closeModal();
+    }
+
+    window.onload = initApp;
+</script>
+
+</body>
+</html>
